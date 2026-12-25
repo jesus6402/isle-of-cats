@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ostrov koček – počítadlo bodů</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#0f5e66">
+<meta name="apple-mobile-web-app-title" content="Isle of Cats">
+<style>
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(nunito-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Nunito";font-weight:200 1000;font-display:swap;src:url(nunito-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(baloo-2-latin-ext-wght-normal.woff2) format("woff2");unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:"Baloo 2";font-weight:400 800;font-display:swap;src:url(baloo-2-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+footer{max-width:760px;margin:auto;padding:0 16px 32px;font-size:14px}
+:root{color-scheme:light dark;--bg:light-dark(#0f5e66,#082f35);--card:light-dark(#fff,#0f444b);--ink:light-dark(#0b2e33,#eefaf8);--soft:light-dark(#dff2ef,#19575f);--mute:light-dark(#46686c,#a9ccca);--hot:#ff7a59;--hotink:#3a0f04;--line:light-dark(#c3e0dc,#2a6a72);--neg:light-dark(#b3261e,#ffb4a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:#fff;font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+main,.in{max-width:760px;margin:auto;padding-inline:16px}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,system-ui,sans-serif;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,8vw,48px)}h2{font-size:20px}h1:focus{outline:0}
+p{margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:12px;cursor:pointer;font-weight:700;background:var(--soft);color:var(--ink);touch-action:manipulation}
+button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.go{background:var(--hot);color:var(--hotink);padding:10px 22px;font-size:18px}
+.ghost{background:#ffffff24;color:#fff;padding:10px 18px}
+.card{background:var(--card);color:var(--ink);border-radius:18px;padding:16px;margin-top:14px}
+.card small,.hint{color:var(--mute);font-size:14px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.hero{background:linear-gradient(#ffd9c2,#ffb39a)}.hero svg{display:block;width:100%;height:clamp(170px,38vw,270px)}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:14px 3px 6px}
+.tabs button{flex:none;padding:6px 14px;background:#ffffff24;color:#fff}.tabs [aria-current]{background:#fff;color:#0b2e33}
+.head{display:flex;justify-content:space-between;align-items:end;gap:16px;padding:10px 0 2px}
+.head .big{font-size:52px;line-height:.9;text-align:right}.head span{display:block;font-size:14px}
+.num{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin:14px 0}
+.num [aria-pressed=true]{background:var(--hot);color:var(--hotink)}
+.cols{display:flex;gap:6px;margin-top:14px}
+.cols button{flex:1 1 auto;background:var(--c);color:#fff;padding:6px 0;line-height:1.2;font-size:13px;letter-spacing:-.02em}.cols span,.cols b{display:block}.cols b{font-size:18px}
+.cols [aria-pressed=true]{outline:3px solid var(--ink);outline-offset:2px}
+.fam button{line-height:1.05;padding:5px 0;font-size:18px}.fam i{display:block;font:600 13px Nunito,sans-serif;opacity:.8}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips:empty{display:none}
+.chips button{background:var(--ink);color:var(--card);padding:6px 14px}
+.step{display:grid;grid-template-columns:48px 40px 48px;align-items:center;text-align:center;flex:none}
+.step button{font-size:24px;height:48px;padding:0}.step b{font-size:22px}
+.line{padding-block:12px;border-top:1px solid var(--line)}.line:first-child{border:0;padding-top:0}.line:last-child{padding-bottom:0}
+.line strong,.line small{display:block}
+.pts{font-weight:700;white-space:nowrap}
+input[type=text]{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.fields label{font-size:14px;font-weight:700}.fields input{text-align:center;font-size:20px;font-weight:700;padding:0 6px}
+.names{display:grid;gap:10px;margin-top:14px}.names label{display:grid;gap:4px;font-weight:700}
+.check{display:flex;gap:12px;align-items:start;cursor:pointer}.check input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--hot)}.check small{display:block}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:20px 0 40px}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:9px 0;align-items:end}
+.bar .big{font-size:24px}.bar div{grid-column:1/-1;height:12px;border-radius:6px;background:var(--soft)}
+.bar div i{display:block;height:100%;border-radius:6px;background:#2a9d98}.bar.w div i{background:var(--hot)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:9px 8px;text-align:right;border-top:1px solid var(--line);white-space:nowrap}
+thead th{border:0}th:first-child{text-align:left;position:sticky;left:0;background:var(--card);white-space:normal;min-width:112px;font-weight:600}
+tfoot th,tfoot td{font-weight:700;font-size:19px;border-top:3px solid var(--ink)}
+.neg{color:var(--neg)}
+.games{display:grid;gap:10px;margin-top:14px}.games button{background:var(--card);color:var(--ink);text-align:left;padding:14px 16px;border-radius:18px;font-weight:400;overflow-wrap:anywhere}
+.games strong,.games small,.games span{display:block}.games strong{font:700 21px/1.2 "Baloo 2",Nunito,sans-serif;margin:2px 0}.games small{color:var(--mute);font-size:14px}
+#toast{position:fixed;inset:auto 16px 16px;max-width:420px;margin:auto;background:#fff;color:#0b2e33;border-radius:14px;padding:10px 10px 10px 18px;box-shadow:0 8px 30px #0006}
+#toast button{background:#0f5e66;color:#fff;padding:0 16px}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="hero" id="hero"><svg viewBox="0 0 800 270" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Tři kočky na lodi">
+<circle cx="610" cy="120" r="58" fill="#fff1d6"/>
+<path d="M0 205Q90 130 190 190T330 205V270H0Z" fill="#e88f86"/><path d="M560 210Q680 145 800 185V270H560Z" fill="#e88f86"/>
+<path d="M0 206H800V270H0Z" fill="#2a9d98"/>
+<path d="M400 22V170" stroke="#5b2b2b" stroke-width="9" stroke-linecap="round"/>
+<path d="M410 28Q520 70 505 142H410Z" fill="#fff"/><path d="M410 28Q470 80 455 142H410Z" fill="#ffe7da"/><path d="M390 44Q318 90 312 142H390Z" fill="#ff7a59"/>
+<defs><g id="cat"><path d="M-30 60Q-34 14-24-2L-26-32-9-19Q0-22 9-19L26-32 24-2Q34 14 30 60Z"/><path d="M10 60Q22 10 14-19L26-32 24-2Q34 14 30 60Z" fill="#0002"/><g fill="#1c1420"><ellipse cx="-10" cy="-3" rx="3.4" ry="5"/><ellipse cx="10" cy="-3" rx="3.4" ry="5"/><path d="M-4 6H4L0 10Z"/></g><path d="M-14 9H-32M-14 13L-31 18M14 9H32M14 13L31 18" stroke="#1c1420" stroke-width="1.6"/></g></defs>
+<use href="#cat" x="318" y="140" fill="#7a5aa6"/><use href="#cat" x="462" y="140" fill="#f2b632"/><use href="#cat" x="532" y="146" fill="#3f8fd1"/>
+<path d="M236 168H584Q566 244 508 250H306Q254 244 236 168Z" fill="#8a3f35"/><path d="M236 168H584L579 184H241Z" fill="#b65a48"/><path d="M520 184H579Q560 244 508 250H470Q512 236 520 184Z" fill="#0002"/>
+<g fill="#ffd9c2"><circle cx="340" cy="212" r="10"/><circle cx="400" cy="212" r="10"/><circle cx="460" cy="212" r="10"/></g>
+<path d="M0 238Q50 222 100 238T200 238T300 238T400 238T500 238T600 238T700 238T800 238V272H0Z" fill="#0f5e66" style="fill:var(--bg)"/>
+</svg></div>
+<main id="app"></main>
+<footer><p id="off" role="status" data-cs="Připravuji offline režim…" data-en="Preparing offline mode…">Připravuji offline režim…</p><p id="tip" hidden data-cs="iPhone: v Safari klepni na Sdílet a „Přidat na plochu“. Android: v nabídce Chromu zvol „Instalovat aplikaci“. Pak aplikaci jednou otevři z ikony ještě s internetem." data-en="iPhone: in Safari, tap Share and “Add to Home Screen”. Android: in the Chrome menu, choose “Install app”. Then open the app once from its icon while you are still online.">iPhone: v Safari klepni na Sdílet a „Přidat na plochu“. Android: v nabídce Chromu zvol „Instalovat aplikaci“. Pak aplikaci jednou otevři z ikony ještě s internetem.</p></footer>
+<div id="toast" class="row" role="status" hidden><span id="msg"></span><button id="undo" data-a="undo" data-cs="Vrátit" data-en="Undo">Vrátit</button></div>
+<script>
+{
+const KEY='ostrov-kocek-v1',$=s=>document.querySelector(s);
+const LKEY='ostrov-kocek-lang';
+let lang='cs';try{if(localStorage.getItem(LKEY)==='en')lang='en'}catch{}
+const L=(cs,en)=>lang==='en'?en:cs;
+// Texty mimo #app, které render() nepřekresluje
+function setLang(l){
+ lang=l;document.documentElement.lang=l;
+ document.title=L('Ostrov koček – počítadlo bodů','Isle of Cats – score counter');
+ $('#hero svg').setAttribute('aria-label',L('Tři kočky na lodi','Three cats on a boat'));
+ document.querySelectorAll('[data-cs]').forEach(e=>e.textContent=e.dataset[l]);
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const famPts=n=>n<3?0:n===3?8:n===4?11:15+(n-5)*5;
+const fmt=n=>n<0?'−'+-n:''+n;
+const word=n=>{n=Math.abs(n);if(lang==='en')return n===1?'point':'points';return n===1?'bod':n>1&&n<5?'body':'bodů'};
+const blank=(name='')=>({name,fam:[],rats:0,rooms:0,rare:0,les:[],pub:[],beasts:0,royal:0,ev:[],fish:0});
+const sister=()=>({c:[0,0,0,0,0],les:[]});
+const fresh=()=>({n:2,exp:false,scr:0,p:Array.from({length:6},()=>blank()),s:sister()});
+let S=fresh(),undo=null,timer,view=null; // view: null = hra, 'list' = historie, jinak id uložené hry
+const HKEY='ostrov-kocek-historie-v1';
+function hist(){try{const h=JSON.parse(localStorage.getItem(HKEY));return Array.isArray(h)?h.filter(g=>g?.id&&g.S?.p?.length>=g.S.n):[]}catch{return[]}}
+function setHist(h){try{localStorage.setItem(HKEY,JSON.stringify(h));return true}catch{return false}}
+// Spočítá něco nad uloženou hrou stejnými funkcemi jako nad rozehranou
+function withGame(g,fn){const keep=S;S=g.S;try{return fn()}finally{S=keep}}
+const when=t=>new Date(t).toLocaleString(L('cs-CZ','en-GB'),{weekday:'short',day:'numeric',month:'long',year:'numeric',hour:'numeric',minute:'2-digit'});
+
+const solo=()=>S.n===1,exp=()=>S.exp&&!solo();
+const nm=i=>i===6?L('Sestra','Sister'):S.p[i].name.trim()||L('Hráč ','Player ')+(i+1);
+// Metriky: klíč, popis, výpočet
+const C=[[['Modrá','Blue'],'#2f7fc4'],[['Zelená','Green'],'#3c8c46'],[['Červená','Red'],'#c8372f'],[['Fialová','Purple'],'#7a4fa8'],[['Oranžová','Orange'],'#b85a00']];
+let col=0;
+const famSum=(p,c)=>sum(p.fam.filter(f=>f[0]===c).map(f=>famPts(f[1])));
+const M=[
+ ['fam',['Rodiny koček','Cat families'],p=>sum(p.fam.map(f=>famPts(f[1])))],
+ ['rare',['Vzácné poklady','Rare treasures'],p=>p.rare*3],
+ ['les',['Osobní úkoly','Private lessons'],p=>sum(p.les)],
+ ['pub',['Veřejné úkoly','Public lessons'],p=>sum(p.pub.map(x=>solo()?Math.ceil(x/2):x))],
+ ['beasts',['Přátelství s bestiemi','Beast friendships'],p=>p.beasts*5,1],
+ ['ev',['Žetony bodů','Point tokens'],p=>sum(p.ev),1],
+ ['rats',['Viditelné krysy','Visible rats'],p=>-p.rats],
+ ['royal',['Královské krysy','Royal rats'],p=>p.royal*-3,1],
+ ['rooms',['Nezaplněné místnosti','Unfilled rooms'],p=>p.rooms*-5]];
+const metrics=()=>M.filter(m=>!m[3]||exp());
+const total=i=>i===6?sum(S.s.c.map((c,k)=>c*(5-k)))+sum(S.s.les):sum(metrics().map(m=>m[2](S.p[i])));
+const ids=()=>solo()?[0,6]:[...Array(S.n).keys()];
+const cur=()=>ids()[S.scr-1];
+const obj=i=>i===6?S.s:S.p[i];
+const last=()=>ids().length+1;
+
+const step=(k,label,note,max,i)=>`<div class="line row"><div><strong>${label}</strong><small>${note}</small></div><div class="step"><button data-a="dec" data-k="${k}" data-i="${i}" aria-label="${label}${L(': ubrat',': remove one')}">−</button><b data-v="${k}" data-i="${i}" aria-live="polite"></b><button data-a="inc" data-k="${k}" data-i="${i}" data-max="${max}" aria-label="${label}${L(': přidat',': add one')}">+</button></div></div>`;
+const one=k=>k==='ev'?L('Žeton','Token'):L('Úkol','Lesson');
+const field=(k,i,j,v)=>`<label for="${k}-${j}">${one(k)} ${j+1}<input type="text" id="${k}-${j}" data-f="${k}" data-i="${i}" data-j="${j}" inputmode="numeric" enterkeyhint="next" maxlength="3" autocomplete="off" placeholder="0" value="${v||''}"></label>`;
+const list=(k,label,note,i)=>{const a=obj(i)[k],n=Math.max(3,a.length+(a.length&&a[a.length-1]?1:0));return `<section class="card"><div class="row"><h2>${label}</h2><span class="pts" data-m="${k}"></span></div><small>${note}</small><div class="fields" id="f-${k}">${Array.from({length:n},(_,j)=>field(k,i,j,a[j])).join('')}</div></section>`};
+
+const setup=()=>`<div class="head"><h1 tabindex="-1">${L('Ostrov koček: počítadlo bodů','Isle of Cats: score counter')}</h1><button class="ghost" style="flex:none" data-a="lang" lang="${L('en','cs')}">${L('English','Česky')}</button></div>
+<section class="card"><h2>${L('Kolik vás hraje?','How many players?')}</h2><div class="num">${[1,2,3,4,5,6].map(n=>`<button data-a="n" data-n="${n}" aria-pressed="${n===S.n}" aria-label="${L('Počet hráčů: ','Number of players: ')}${n}">${n}</button>`).join('')}</div>
+${solo()?`<small>${L('Sólový režim ze základní hry: soupeříš se svou „sestrou“, kterou řídí sólové karty. Její body spočítáš na samostatné obrazovce.','Solo mode from the base game: you play against your “sister”, who is run by the solo cards. You count her points on a separate screen.')}</small>`:''}
+<div class="names">${S.p.slice(0,S.n).map((p,i)=>`<label for="name${i}">${solo()?L('Tvoje jméno','Your name'):L('Hráč ','Player ')+(i+1)}<input type="text" id="name${i}" data-name="${i}" maxlength="16" autocomplete="off" value="${esc(p.name)}" placeholder="${L('Jméno','Name')}"></label>`).join('')}</div></section>
+${solo()?'':`<section class="card"><label class="check" for="exp"><input type="checkbox" id="exp" ${S.exp?'checked':''}><span><strong>${L('Hrajeme s rozšířením Kittens + Beasts','We play with the Kittens + Beasts expansion')}</strong><small>${L('Přidá bestie, královské krysy a žetony bodů z událostí.','Adds beasts, royal rats and point tokens from events.')}</small></span></label></section>`}
+<div class="nav"><button class="ghost" data-a="hist">${L('Historie her','Game history')}</button><button class="go" data-a="go" data-s="1">${L('Začít počítat','Start counting')}</button></div>`;
+
+const player=i=>`<section class="card"><div class="row"><h2>${L('Rodiny koček','Cat families')}</h2><span class="pts" data-m="fam"></span></div><small>${L('Vyber barvu a klepni na velikost každé její rodiny (3 a více dotýkajících se koček). Oshax se počítá k barvě, kterou sis zvolil/a.','Pick a colour and tap the size of each of its families (3 or more touching cats). An Oshax counts as the colour you chose for it.')}</small>
+<div class="cols">${C.map(([n,h],c)=>`<button data-a="col" data-c="${c}" style="--c:${h}"><span>${L(...n)}</span><b></b></button>`).join('')}</div>
+<div class="num fam">${Array.from({length:18},(_,k)=>k+3).map(n=>`<button data-a="fam" data-n="${n}" aria-label="${L('Přidat rodinu: počet koček','Add family: cats')} ${n}, ${L('body','points')} ${famPts(n)}">${n}<i>${famPts(n)} ${L('b.','pts')}</i></button>`).join('')}</div><div class="chips" data-l="fam" data-i="${i}"></div></section>
+${list('les',L('Osobní úkoly','Private lessons'),L('Každý splněný úkol má své políčko. Další se přidá samo.','Each completed lesson has its own box. A new box appears by itself.'),i)}
+${list('pub',L('Veřejné úkoly','Public lessons'),solo()?L('Zadej plné body z karty. V sólové hře se každá sama sníží na polovinu (nahoru).','Enter the full points from the card. In a solo game each one is halved for you (rounded up).'):L('Zadej body, které jsi z každého úkolu získal/a.','Enter the points you got from each lesson.'),i)}
+<section class="card">${step('rats',L('Viditelné krysy','Visible rats'),L('−1 bod za každou','−1 point each'),19,i)}${exp()?step('royal',L('Královské krysy','Royal rats'),L('−3 body za každou','−3 points each'),30,i):''}${step('rooms',L('Nezaplněné místnosti','Unfilled rooms'),L('−5 bodů za každou, loď jich má 7','−5 points each, the boat has 7'),7,i)}${step('rare',L('Vzácné poklady','Rare treasures'),L('+3 body za každý, běžné se nepočítají','+3 points each, common ones do not count'),25,i)}${exp()?step('beasts',L('Přátelství s bestiemi','Beast friendships'),L('+5 bodů za každé','+5 points each'),30,i):''}</section>
+${exp()?list('ev',L('Žetony bodů','Point tokens'),L('Body získané z událostí během hry.','Points you got from events during the game.'),i):''}`;
+
+const sis=()=>`<section class="card"><h2>${L('Kočky na tvé lodi podle barev','Cats on your boat by colour')}</h2><p class="hint" style="margin-bottom:14px">${L('Pořadí určují karty barev tak, jak se během hry odhalovaly. Počítej všechny kočky dané barvy na své lodi.','The order is the order in which the colour cards were revealed during the game. Count all cats of that colour on your boat.')}</p>${[0,1,2,3,4].map(k=>step('c'+k,L((k+1)+'. odhalená barva','Revealed colour '+(k+1)),`${5-k} ${word(5-k)} ${L('za kočku','per cat')}`,25,6)).join('')}</section>${list('les',L('Úkoly sestry','Sister\'s lessons'),L('Každý její úkol má své políčko. Další se přidá samo.','Each of her lessons has its own box. A new box appears by itself.'),6)}`;
+
+const tabs=()=>`<nav class="tabs" aria-label="${L('Obrazovky','Screens')}"><button data-a="go" data-s="0">${L('Hráči','Players')}</button>${ids().map((i,k)=>`<button data-a="go" data-s="${k+1}" ${S.scr===k+1?'aria-current="page"':''}>${esc(nm(i))}</button>`).join('')}<button data-a="go" data-s="${last()}" ${S.scr===last()?'aria-current="page"':''}>${L('Výsledky','Results')}</button></nav>`;
+
+function standing(){
+ const a=ids().map(i=>({i,t:total(i)})),top=Math.max(...a.map(x=>x.t));
+ let lead=a.filter(x=>x.t===top).map(x=>x.i),tie=lead;
+ if(lead.length>1){if(solo())lead=[6];else{const f=Math.max(...lead.map(i=>S.p[i].fish));lead=lead.filter(i=>S.p[i].fish===f)}}
+ a.sort((x,y)=>y.t-x.t||lead.includes(y.i)-lead.includes(x.i));
+ return{a,top,lead,tie};
+}
+const join=l=>l.map(nm).join(', ').replace(/, ([^,]*)$/,L(' a $1',' and $1'));
+const headline=r=>r.lead.length>1?L('Remíza! Společně vítězí ','It\'s a tie! Shared win: ')+join(r.lead):L(`Vítězí ${nm(r.lead[0])}!`,`${nm(r.lead[0])} wins!`);
+function results(g){
+ const r=standing(),mx=Math.max(1,r.top),tied=!solo()&&r.tie.length>1;
+ const cell=n=>`<td class="${n<0?'neg':''}">${fmt(n)}</td>`;
+ const ms=[...C.map((c,k)=>['f',L('Kočky: ','Cats: ')+L(...c[0]).toLowerCase(),p=>famSum(p,k)]),...(ids().some(i=>i<6&&famSum(S.p[i],-1))?[['f',L('Kočky: bez barvy','Cats: no colour'),p=>famSum(p,-1)]]:[]),...metrics().slice(1).map(m=>[m[0],L(...m[1]),m[2]])];
+ const rows=solo()
+  ?ms.map(m=>[m[1],[m[2](S.p[0]),m[0]==='les'?sum(S.s.les):null]]).concat([[L('Body sestry za kočky','Sister: points for cats'),[null,sum(S.s.c.map((c,k)=>c*(5-k)))]]])
+  :ms.map(m=>[m[1],ids().map(i=>m[2](S.p[i]))]);
+ return `<div class="head"><div><h1 tabindex="-1" id="win">${esc(headline(r))}</h1><p style="margin-top:8px" id="why">${why(r)}</p>${g?`<p>${when(g.t)}</p>`:'<p id="saved"></p>'}</div></div>
+${tied&&!g?`<section class="card"><h2 style="margin-bottom:12px">${L('Stejně bodů: rozhodnou ryby','Same points: fish decide')}</h2>${r.tie.map(i=>step('fish',esc(nm(i)),L('zbylé ryby na konci hry','fish left at the end of the game'),99,i)).join('')}</section>`:''}
+<section class="card" id="bars">${bars(r,mx)}</section>
+<section class="card"><h2 style="margin-bottom:8px">${L('Rozpis bodů','Score breakdown')}</h2><div class="scroll" tabindex="0" role="region" aria-label="${L('Rozpis bodů','Score breakdown')}"><table><thead><tr><th scope="col"></th>${ids().map(i=>`<th scope="col">${esc(nm(i))}</th>`).join('')}</tr></thead><tbody>${rows.map(([l,v])=>`<tr><th scope="row">${l}</th>${v.map(x=>x===null?'<td>–</td>':cell(x)).join('')}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">${L('Celkem','Total')}</th>${ids().map(i=>cell(total(i))).join('')}</tr></tfoot></table></div></section>
+<div class="nav">${g?`<button class="ghost" data-a="hist">${L('Zpět na historii','Back to history')}</button><button class="ghost" id="copy" data-a="copy">${L('Kopírovat výsledek','Copy result')}</button><button class="ghost" data-a="del">${L('Smazat hru','Delete game')}</button>`:`<button class="ghost" data-a="go" data-s="${S.scr-1}">${L('Zpět','Back')}</button><button class="ghost" id="copy" data-a="copy">${L('Kopírovat výsledek','Copy result')}</button><button class="ghost" data-a="hist">${L('Historie her','Game history')}</button><button class="go" data-a="new">${L('Nová hra','New game')}</button>`}</div>`;
+}
+const why=r=>r.tie.length<2?`${fmt(r.top)} ${word(r.top)}`:solo()?`${fmt(r.top)} ${word(r.top)}. ${L('Při remíze vyhrává sestra.','The sister wins ties.')}`:r.lead.length>1?`${fmt(r.top)} ${word(r.top)} ${L('a stejně ryb.','and the same number of fish.')}`:`${fmt(r.top)} ${word(r.top)}, ${L('rozhodl větší počet ryb.','more fish decided it.')}`;
+const bars=(r,mx)=>r.a.map(x=>`<div class="bar ${r.lead.includes(x.i)?'w':''}"><strong>${1+r.a.filter(y=>y.t>x.t||(y.t===x.t&&r.lead.includes(y.i)&&!r.lead.includes(x.i))).length}. ${esc(nm(x.i))}</strong><span class="big">${fmt(x.t)}</span><div><i style="width:${Math.max(0,x.t/mx*100)}%"></i></div></div>`).join('');
+
+function history(){
+ const h=hist().sort((a,b)=>b.t-a.t);
+ return `<div class="head"><h1 tabindex="-1">${L('Historie her','Game history')}</h1></div>${h.length?`<div class="games">${h.map(g=>withGame(g,()=>{const r=standing();return `<button data-a="open" data-id="${esc(g.id)}"><small>${when(g.t)}</small><strong>${esc(headline(r))}</strong><span>${r.a.map(x=>esc(nm(x.i))+' '+fmt(x.t)).join(', ')}</span></button>`})).join('')}</div>`:`<section class="card"><h2>${L('Zatím žádná hra','No games yet')}</h2><p style="margin-top:6px">${L('Hra se uloží sama, jakmile zobrazíš výsledky.','A game saves itself when you open the results.')}</p></section>`}
+ <div class="nav"><button class="ghost" data-a="close">${L('Zpět','Back')}</button></div>`;
+}
+// Uloží dohranou hru, při dalších úpravách přepíše stejný záznam
+function record(){
+ if(S.skip)return;
+ const h=hist(),k=h.findIndex(g=>g.id===S.id),end=S.scr===last();
+ if(k<0&&(!end||!ids().some(total)))return;
+ if(!S.id)S.id=Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+ const g={id:S.id,t:k<0?Date.now():h[k].t,S:{n:S.n,exp:S.exp,p:S.p.slice(0,S.n),s:S.s}};
+ if(k<0)h.push(g);else h[k]=g;
+ const ok=setHist(h);
+ if(end)$('#saved').textContent=ok?L('Uloženo do historie.','Saved to history.'):L('Do historie se nepodařilo uložit, prohlížeč ukládání nepovolil.','Could not save to history. The browser did not allow it.');
+}
+function toast(msg,fn){undo=fn;$('#msg').textContent=msg;$('#toast').hidden=false;clearTimeout(timer);timer=setTimeout(()=>$('#toast').hidden=true,10000)}
+function render(focus){
+ if(view){
+  const g=view!=='list'&&hist().find(g=>g.id===view);
+  $('#hero').hidden=!g;
+  $('#app').innerHTML=g?withGame(g,()=>results(g)):history();
+  if(focus){scrollTo(0,0);$('h1').focus({preventScroll:true})}
+  return;
+ }
+ S.scr=Math.min(Math.max(0,S.scr),last());
+ $('#hero').hidden=S.scr>0&&S.scr<last();
+ const i=cur();
+ $('#app').innerHTML=S.scr===0?setup():S.scr===last()?tabs()+results():
+  tabs()+`<div class="head"><h1 tabindex="-1">${esc(nm(i))}</h1><div class="big" aria-live="polite"><b id="tot"></b><span id="totw"></span></div></div>${i===6?sis():player(i)}
+  <div class="nav"><button class="ghost" data-a="go" data-s="${S.scr-1}">${L('Zpět','Back')}</button><button class="go" data-a="go" data-s="${S.scr+1}">${S.scr+1===last()?L('Zobrazit výsledky','Show results'):L('Další: ','Next: ')+esc(nm(ids()[S.scr]))}</button></div>`;
+ paint();
+ $('.tabs [aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
+ if(focus){scrollTo(0,0);$('h1').focus({preventScroll:true})}
+}
+const famTxt=([c,n])=>`${c>=0?L(...C[c][0])+': ':''}${n} ${L(n<5?'kočky':'koček','cats')} = ${famPts(n)}`;
+const get=(o,k)=>/^c\d$/.test(k)?o.c[k[1]]:o[k];
+// Mění jen čísla, aby se při psaní neztrácel fokus
+function paint(){
+ document.querySelectorAll('[data-v]').forEach(e=>{const v=get(obj(+e.dataset.i),e.dataset.v);e.textContent=v;e.previousElementSibling.disabled=v<=0;const u=e.nextElementSibling;u.disabled=v>=+u.dataset.max});
+ document.querySelectorAll('[data-l]').forEach(e=>{const k=e.dataset.l;e.innerHTML=obj(+e.dataset.i)[k].map((n,j)=>`<button data-a="rm" data-k="${k}" data-i="${e.dataset.i}" data-j="${j}" ${k==='fam'&&n[0]>=0?`style="background:${C[n[0]][1]};color:#fff"`:''} aria-label="${L('Odebrat','Remove')}: ${k==='fam'?famTxt(n):n}">${k==='fam'?famTxt(n):n} ×</button>`).join('')});
+ const i=cur();
+ document.querySelectorAll('[data-c]').forEach(e=>{const c=+e.dataset.c;e.setAttribute('aria-pressed',c===col);e.lastChild.textContent=famSum(S.p[i],c)});
+ if(i!==undefined){const t=total(i);$('#tot').textContent=fmt(t);$('#totw').textContent=word(t);
+  document.querySelectorAll('[data-m]').forEach(e=>{const k=e.dataset.m,n=i===6?sum(S.s.les):M.find(m=>m[0]===k)[2](S.p[i]);e.textContent=fmt(n)+' '+word(n)})}
+ else if(S.scr===last()){const r=standing();$('#win').textContent=headline(r);$('#why').textContent=why(r);$('#bars').innerHTML=bars(r,Math.max(1,r.top))}
+ record();save();
+}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
+function setNum(t){
+ const {f:k,i}=t.dataset,j=+t.dataset.j,a=obj(+i)[k],c=t.value.replace(/\D/g,'');
+ if(c!==t.value)t.value=c;
+ while(a.length<=j)a.push(0);
+ a[j]=+c;while(a.length&&!a[a.length-1])a.pop();
+ const box=$('#f-'+k);if(c&&j===box.children.length-1)box.insertAdjacentHTML('beforeend',field(k,i,j+1));
+ paint();
+}
+
+const act={
+ lang:()=>{setLang(L('en','cs'));try{localStorage.setItem(LKEY,lang)}catch{}$('#toast').hidden=true;render();$('[data-a=lang]').focus()},
+ n:d=>{S.n=+d.n;render();$(`[data-n="${d.n}"]`).focus()},
+ go:d=>{S.scr=+d.s;col=0;$('#toast').hidden=true;render(true)},
+ fam:d=>{S.p[cur()].fam.push([col,+d.n]);paint()},
+ col:d=>{col=+d.c;paint()},
+ rm:d=>{obj(+d.i)[d.k].splice(+d.j,1);paint()},
+ inc:d=>bump(d,1),dec:d=>bump(d,-1),
+ new:()=>{const old=JSON.stringify(S);S.p=S.p.map(p=>blank(p.name));S.s=sister();S.scr=0;S.id=null;S.skip=false;render(true);toast(L('Body jsou vynulované.','Points are reset.'),()=>{S=JSON.parse(old);view=null})},
+ undo:()=>{undo?.();undo=null;$('#toast').hidden=true;render(true)},
+ hist:()=>{view='list';$('#toast').hidden=true;render(true)},
+ open:d=>{view=d.id;$('#toast').hidden=true;render(true)},
+ close:()=>{view=null;$('#toast').hidden=true;render(true)},
+ del:()=>{const h=hist(),g=h.find(g=>g.id===view);if(!g)return;setHist(h.filter(x=>x!==g));const mine=S.id===g.id;if(mine)S.skip=true;save();view='list';render(true);toast(L('Hra je smazaná.','The game is deleted.'),()=>{setHist([...hist(),g]);if(mine)S.skip=false;save()})},
+ copy:async(d,b)=>{const g=view&&hist().find(g=>g.id===view),txt=()=>{const r=standing();return L('Ostrov koček','Isle of Cats')+(g?', '+when(g.t):'')+': '+headline(r)+'\n'+r.a.map(x=>`${nm(x.i)}: ${fmt(x.t)}`).join('\n')};try{await navigator.clipboard.writeText(g?withGame(g,txt):txt());b.textContent=L('Zkopírováno','Copied')}catch{b.textContent=L('Kopírování se nepovedlo','Copy failed')}}
+};
+function bump(d,v){const o=obj(+d.i),k=d.k;if(/^c\d$/.test(k))o.c[k[1]]=Math.max(0,o.c[k[1]]+v);else o[k]=Math.max(0,o[k]+v);paint()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset,b)});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f){e.preventDefault();const n=e.target.parentNode.nextElementSibling;n?n.querySelector('input').focus():e.target.blur()}});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.name){S.p[+t.dataset.name].name=t.value;save()}else if(t.dataset.f)setNum(t)});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='exp'){S.exp=t.checked;save()}});
+
+function start(d){
+ setLang(lang);
+ let v=d?.S;
+ if(!v)try{v=JSON.parse(localStorage.getItem(KEY))}catch{}
+ if(v?.p?.length===6){S={...fresh(),...v};S.p.forEach(p=>p.fam=p.fam.map(f=>Array.isArray(f)?f:[-1,f]))}
+ render();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({S}));
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script>
+<script>
+{
+const off=document.getElementById('off');
+const say=(cs,en)=>{off.dataset.cs=cs;off.dataset.en=en;off.textContent=off.dataset[document.documentElement.lang]};
+const ready=()=>say('Připraveno k použití offline.','Ready to use offline.');
+document.getElementById('tip').hidden=matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(ready).catch(()=>navigator.serviceWorker.controller?ready():say('Offline režim se nepodařilo připravit. Otevři stránku znovu s internetem.','Could not prepare offline mode. Open the page again while online.'));
+else say('Offline režim tu není dostupný. Stránka musí být otevřená přes https.','Offline mode is not available here. Open the page over https.');
+navigator.storage?.persist?.().catch(()=>{});
+}
+</script>
+</body>
+</html>
