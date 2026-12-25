@@ -52,7 +52,7 @@ button:disabled{opacity:.4;cursor:default}
 .line strong,.line small{display:block}
 .pts{font-weight:700;white-space:nowrap}
 input[type=text]{width:100%;height:48px;border-radius:12px;border:2px solid var(--line);background:var(--card);padding:0 14px}
-.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.fields label{font-size:14px;font-weight:700}.fields input{text-align:center;font-size:20px;font-weight:700;padding:0 6px}
+.fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.two{grid-template-columns:repeat(2,minmax(0,1fr))}.sg{display:flex;gap:6px}.sg button{flex:none;width:44px;font-size:20px}.fields label{font-size:14px;font-weight:700}.fields input{text-align:center;font-size:20px;font-weight:700;padding:0 6px}
 .names{display:grid;gap:10px;margin-top:14px}.names label{display:grid;gap:4px;font-weight:700}
 .check{display:flex;gap:12px;align-items:start;cursor:pointer}.check input{width:26px;height:26px;flex:none;margin:0;accent-color:var(--hot)}.check small{display:block}
 .nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:20px 0 40px}
@@ -140,8 +140,10 @@ const last=()=>ids().length+1;
 
 const step=(k,label,note,max,i)=>`<div class="line row"><div><strong>${label}</strong><small>${note}</small></div><div class="step"><button data-a="dec" data-k="${k}" data-i="${i}" aria-label="${label}${L(': ubrat',': remove one')}">−</button><b data-v="${k}" data-i="${i}" aria-live="polite"></b><button data-a="inc" data-k="${k}" data-i="${i}" data-max="${max}" aria-label="${label}${L(': přidat',': add one')}">+</button></div></div>`;
 const one=k=>k==='ev'?L('Žeton','Token'):L('Úkol','Lesson');
-const field=(k,i,j,v)=>`<label for="${k}-${j}">${one(k)} ${j+1}<input type="text" id="${k}-${j}" data-f="${k}" data-i="${i}" data-j="${j}" inputmode="numeric" enterkeyhint="next" maxlength="3" autocomplete="off" placeholder="0" value="${v||''}"></label>`;
-const list=(k,label,note,i)=>{const a=obj(i)[k],n=Math.max(3,a.length+(a.length&&a[a.length-1]?1:0));return `<section class="card"><div class="row"><h2>${label}</h2><span class="pts" data-m="${k}"></span></div><small>${note}</small><div class="fields" id="f-${k}">${Array.from({length:n},(_,j)=>field(k,i,j,a[j])).join('')}</div></section>`};
+// Číselná klávesnice na iPhonu nemá mínus, proto tlačítko ±
+const signed=(k,i)=>k!=='ev'&&+i!==6;
+const field=(k,i,j,v)=>`<div><label for="${k}-${j}">${one(k)} ${j+1}</label><div class="sg">${signed(k,i)?`<button data-a="sign" data-k="${k}" data-j="${j}" aria-label="${one(k)} ${j+1}: ${L('změnit znaménko','change sign')}">±</button>`:''}<input type="text" id="${k}-${j}" data-f="${k}" data-i="${i}" data-j="${j}" inputmode="numeric" enterkeyhint="next" maxlength="3" autocomplete="off" placeholder="0" value="${v||''}"></div></div>`;
+const list=(k,label,note,i)=>{const a=obj(i)[k],n=Math.max(3,a.length+(a.length&&a[a.length-1]?1:0));return `<section class="card"><div class="row"><h2>${label}</h2><span class="pts" data-m="${k}"></span></div><small>${note}</small><div class="fields${signed(k,i)?' two':''}" id="f-${k}">${Array.from({length:n},(_,j)=>field(k,i,j,a[j])).join('')}</div></section>`};
 
 const setup=()=>`<div class="head"><h1 tabindex="-1">${L('Ostrov koček: počítadlo bodů','Isle of Cats: score counter')}</h1><button class="ghost" style="flex:none" data-a="lang" lang="${L('en','cs')}">${L('English','Česky')}</button></div>
 <section class="card"><h2>${L('Kolik vás hraje?','How many players?')}</h2><div class="num">${[1,2,3,4,5,6].map(n=>`<button data-a="n" data-n="${n}" aria-pressed="${n===S.n}" aria-label="${L('Počet hráčů: ','Number of players: ')}${n}">${n}</button>`).join('')}</div>
@@ -153,8 +155,8 @@ ${solo()?'':`<section class="card"><label class="check" for="exp"><input type="c
 const player=i=>`<section class="card"><div class="row"><h2>${L('Rodiny koček','Cat families')}</h2><span class="pts" data-m="fam"></span></div><small>${L('Vyber barvu a klepni na velikost každé její rodiny (3 a více dotýkajících se koček). Oshax se počítá k barvě, kterou sis zvolil/a.','Pick a colour and tap the size of each of its families (3 or more touching cats). An Oshax counts as the colour you chose for it.')}</small>
 <div class="cols">${C.map(([n,h],c)=>`<button data-a="col" data-c="${c}" style="--c:${h}"><span>${L(...n)}</span><b></b></button>`).join('')}</div>
 <div class="num fam">${Array.from({length:18},(_,k)=>k+3).map(n=>`<button data-a="fam" data-n="${n}" aria-label="${L('Přidat rodinu: počet koček','Add family: cats')} ${n}, ${L('body','points')} ${famPts(n)}">${n}<i>${famPts(n)} ${L('b.','pts')}</i></button>`).join('')}</div><div class="chips" data-l="fam" data-i="${i}"></div></section>
-${list('les',L('Osobní úkoly','Private lessons'),L('Každý splněný úkol má své políčko. Další se přidá samo.','Each completed lesson has its own box. A new box appears by itself.'),i)}
-${list('pub',L('Veřejné úkoly','Public lessons'),solo()?L('Zadej plné body z karty. V sólové hře se každá sama sníží na polovinu (nahoru).','Enter the full points from the card. In a solo game each one is halved for you (rounded up).'):L('Zadej body, které jsi z každého úkolu získal/a.','Enter the points you got from each lesson.'),i)}
+${list('les',L('Osobní úkoly','Private lessons'),L('Každý splněný úkol má své políčko. Další se přidá samo. Záporné body: klepni na ±.','Each completed lesson has its own box. A new box appears by itself. Negative points: tap ±.'),i)}
+${list('pub',L('Veřejné úkoly','Public lessons'),solo()?L('Zadej plné body z karty. V sólové hře se každá sama sníží na polovinu (nahoru).','Enter the full points from the card. In a solo game each one is halved for you (rounded up).'):L('Zadej body, které jsi z každého úkolu získal/a. Záporné body: klepni na ±.','Enter the points you got from each lesson. Negative points: tap ±.'),i)}
 <section class="card">${step('rats',L('Viditelné krysy','Visible rats'),L('−1 bod za každou','−1 point each'),19,i)}${exp()?step('royal',L('Královské krysy','Royal rats'),L('−3 body za každou','−3 points each'),30,i):''}${step('rooms',L('Nezaplněné místnosti','Unfilled rooms'),L('−5 bodů za každou, loď jich má 7','−5 points each, the boat has 7'),7,i)}${step('rare',L('Vzácné poklady','Rare treasures'),L('+3 body za každý, běžné se nepočítají','+3 points each, common ones do not count'),25,i)}${exp()?step('beasts',L('Přátelství s bestiemi','Beast friendships'),L('+5 bodů za každé','+5 points each'),30,i):''}</section>
 ${exp()?list('ev',L('Žetony bodů','Point tokens'),L('Body získané z událostí během hry.','Points you got from events during the game.'),i):''}`;
 
@@ -237,10 +239,10 @@ function paint(){
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}}
 function setNum(t){
- const {f:k,i}=t.dataset,j=+t.dataset.j,a=obj(+i)[k],c=t.value.replace(/\D/g,'');
+ const {f:k,i}=t.dataset,j=+t.dataset.j,a=obj(+i)[k],c=(signed(k,i)&&/^\s*[-−]/.test(t.value)?'-':'')+t.value.replace(/\D/g,'');
  if(c!==t.value)t.value=c;
  while(a.length<=j)a.push(0);
- a[j]=+c;while(a.length&&!a[a.length-1])a.pop();
+ a[j]=+c||0;while(a.length&&!a[a.length-1])a.pop();
  const box=$('#f-'+k);if(c&&j===box.children.length-1)box.insertAdjacentHTML('beforeend',field(k,i,j+1));
  paint();
 }
@@ -249,6 +251,7 @@ const act={
  lang:()=>{setLang(L('en','cs'));try{localStorage.setItem(LKEY,lang)}catch{}$('#toast').hidden=true;render();$('[data-a=lang]').focus()},
  n:d=>{S.n=+d.n;render();$(`[data-n="${d.n}"]`).focus()},
  go:d=>{S.scr=+d.s;col=0;$('#toast').hidden=true;render(true)},
+ sign:d=>{const t=$(`#${d.k}-${d.j}`),v=t.value;t.value=v[0]==='-'?v.slice(1):'-'+v;setNum(t);if(t.value==='-')t.focus()},
  fam:d=>{S.p[cur()].fam.push([col,+d.n]);paint()},
  col:d=>{col=+d.c;paint()},
  rm:d=>{obj(+d.i)[d.k].splice(+d.j,1);paint()},
@@ -263,7 +266,7 @@ const act={
 };
 function bump(d,v){const o=obj(+d.i),k=d.k;if(/^c\d$/.test(k))o.c[k[1]]=Math.max(0,o.c[k[1]]+v);else o[k]=Math.max(0,o[k]+v);paint()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset,b)});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f){e.preventDefault();const n=e.target.parentNode.nextElementSibling;n?n.querySelector('input').focus():e.target.blur()}});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.dataset?.f){e.preventDefault();const n=e.target.closest('.fields>*').nextElementSibling;n?n.querySelector('input').focus():e.target.blur()}});
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.name){S.p[+t.dataset.name].name=t.value;save()}else if(t.dataset.f)setNum(t)});
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='exp'){S.exp=t.checked;save()}});
 
